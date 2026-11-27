@@ -183,6 +183,8 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
 .pl.wait .ic2 { animation: blink 1s steps(1) infinite; }
 @keyframes plin { from { opacity: 0; transform: translateY(4px); } }
 @keyframes blink { 50% { opacity: .2; } }
+.guide { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; margin: 0 0 22px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 9%, transparent); border-radius: 8px; font-size: 14.5px; }
+.guide b { font-weight: 600; }
 .note { border-top: 1px solid var(--line); padding: 18px 16px 20px; animation: plin .6s ease both; }
 .note .k { font-family: var(--mono); font-size: 12.5px; color: var(--fg-mute); }
 .note p { margin: 6px 0 0; font-size: 17px; line-height: 1.5; max-width: 52ch; }
@@ -242,6 +244,11 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
     <a href="#checks">Checks <span class="cnt">5</span></a>
     <a href="#files">Files changed <span class="cnt">2</span></a>
   </nav>
+
+  <div class="guide" role="note">
+    <span class="gi">👀</span>
+    <div>Leggi tutto con calma e senza fretta prima di approvare. <b>Ti osservo.</b></div>
+  </div>
 
   <div class="grid">
     <div class="main">
@@ -553,7 +560,30 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
     changesTries++;
   });
 
+  // the reviewer must actually scroll past checks and files before approving
+  var seen = { checks: false, files: false };
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) seen[en.target.id] = true; });
+    }, { threshold: 0.2 });
+    io.observe(document.getElementById('checks'));
+    io.observe(document.getElementById('files'));
+  } else { seen.checks = seen.files = true; }
+
+  document.getElementById('approveBtn').addEventListener('click', function (ev) {
+    var missing = !seen.checks ? 'checks' : (!seen.files ? 'files' : null);
+    if (missing) {
+      ev.stopImmediatePropagation();
+      toast.textContent = missing === 'checks'
+        ? 'Review incompleta: non hai letto i check. Ti ci porto io.'
+        : 'Review incompleta: mancano i file modificati. Ti ci porto io.';
+      var t = document.getElementById(missing);
+      window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 20, behavior: 'smooth' });
+      return;
+    }
+  });
   document.getElementById('approveBtn').addEventListener('click', function () {
+    if (!seen.checks || !seen.files) return;
     ping('PR #1912 approvata', 'Ha premuto Approve. Manca solo il merge…', ['white_check_mark']);
     toast.textContent = '';
     tl('✓', 'g', '<b>tu</b> ha approvato queste modifiche · <span class="mono">LGTM</span>');
