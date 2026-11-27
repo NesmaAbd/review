@@ -1,0 +1,613 @@
+<title>PR #1912 weekend-fuori</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a code-review page ‚Äî header, PR body + sidebar (stacks on phone), diff blocks, review box at the end. */
+:root {
+  --bg: #ffffff;
+  --bg-sub: #f5f7f9;
+  --fg: #1d232b;
+  --fg-mute: #5c6672;
+  --line: #d6dce3;
+  --green: #1f8a3d;
+  --green-bg: #e3f5e8;
+  --red: #c9343a;
+  --red-bg: #fde9ea;
+  --purple: #7a4fd6;
+  --amber: #a46a00;
+  --accent: #2f6fdb;
+  --code-add: #e6f7ea;
+  --code-del: #fdecee;
+  --code-add-mark: #b7e6c3;
+  --code-del-mark: #f7c3c7;
+  --scratch-a: #b9c0c8;
+  --scratch-b: #e3e7eb;
+  --ui: "Inter", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1419; --bg-sub: #161c23; --fg: #e3e8ee; --fg-mute: #8d98a5; --line: #2b333d;
+    --green: #3fb760; --green-bg: #12301c; --red: #f0636a; --red-bg: #3a1a1d;
+    --purple: #a58bf0; --amber: #e0a43a; --accent: #5b9cff;
+    --code-add: #13261a; --code-del: #2c1618; --code-add-mark: #1e4a2c; --code-del-mark: #5a2328;
+    --scratch-a: #59626d; --scratch-b: #7c8692;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1419; --bg-sub: #161c23; --fg: #e3e8ee; --fg-mute: #8d98a5; --line: #2b333d;
+  --green: #3fb760; --green-bg: #12301c; --red: #f0636a; --red-bg: #3a1a1d;
+  --purple: #a58bf0; --amber: #e0a43a; --accent: #5b9cff;
+  --code-add: #13261a; --code-del: #2c1618; --code-add-mark: #1e4a2c; --code-del-mark: #5a2328;
+  --scratch-a: #59626d; --scratch-b: #7c8692;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--ui); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1060px; margin: 0 auto; padding-block: 22px 60px; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+code { background: var(--bg-sub); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+a { color: var(--accent); }
+
+/* repo bar */
+.repo { display: flex; align-items: center; gap: 8px; color: var(--fg-mute); font-size: 15px; flex-wrap: wrap; }
+.repo b { color: var(--fg); font-weight: 600; }
+.repo .vis { border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; font-size: 12px; }
+
+/* title */
+h1 { font-size: clamp(22px, 4.2vw, 30px); font-weight: 500; margin: 18px 0 8px; text-wrap: balance; line-height: 1.25; }
+h1 .num { color: var(--fg-mute); font-weight: 400; }
+.meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--fg-mute); padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.meta b { color: var(--fg); }
+.state { display: inline-flex; align-items: center; gap: 6px; color: #fff; background: var(--green); border-radius: 999px; padding: 4px 12px; font-weight: 600; font-size: 14px; }
+.state.merged { background: var(--purple); }
+.branch { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); border-radius: 6px; padding: 1px 6px; }
+
+/* tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 14px 0 22px; overflow-x: auto; }
+.tabs a { color: var(--fg-mute); text-decoration: none; padding: 9px 14px; border-bottom: 2px solid transparent; white-space: nowrap; font-size: 14px; }
+.tabs a.on { color: var(--fg); border-color: var(--amber); font-weight: 600; }
+.tabs .cnt { background: var(--bg-sub); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; font-size: 12px; margin-left: 4px; }
+
+/* layout */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 28px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } .side { order: 2; } }
+.main { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+
+/* comment card */
+.c { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; }
+.av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; font-size: 14px; }
+.av.me { background: linear-gradient(135deg, #c2477b, #7a4fd6); }
+.av.you { background: linear-gradient(135deg, #2f6fdb, #1f8a3d); }
+.av.bot { background: var(--fg-mute); font-family: var(--mono); font-size: 12px; }
+.box { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-width: 0; background: var(--bg); }
+.box-h { background: var(--bg-sub); border-bottom: 1px solid var(--line); padding: 9px 14px; color: var(--fg-mute); font-size: 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.box-h b { color: var(--fg); }
+.tag { border: 1px solid var(--line); border-radius: 999px; font-size: 11.5px; padding: 0 7px; }
+.md { padding: 6px 18px 14px; }
+.md h3 { font-size: 17px; margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.md p { margin: 0 0 10px; max-width: 62ch; }
+.md ul { margin: 0 0 10px; padding-left: 22px; }
+.md li { margin: 2px 0; }
+.task { list-style: none; margin-left: -22px; }
+.task input { margin-right: 8px; accent-color: var(--green); }
+.callout { border-left: 3px solid var(--amber); background: color-mix(in srgb, var(--amber) 10%, transparent); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 6px 0 10px; }
+.callout .t { font-weight: 600; color: var(--amber); display: block; margin-bottom: 2px; font-size: 13px; letter-spacing: .02em; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+.issue { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+.issue table { border-collapse: collapse; width: 100%; min-width: 440px; font-size: 13.5px; }
+.issue th, .issue td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.issue th { background: var(--bg-sub); font-weight: 600; font-size: 12px; color: var(--fg-mute); }
+.issue tr:last-child td { border-bottom: 0; }
+.issue .best td { color: var(--green); font-weight: 600; }
+.label { display: inline-block; font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 1px 8px; }
+
+/* preview / scratch */
+.preview { padding: 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.scratch { position: relative; width: 100%; max-width: 460px; aspect-ratio: 2.2; border-radius: 12px; overflow: hidden; border: 1px dashed var(--line); background: var(--bg-sub); }
+.scratch .under { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 10px; }
+.under .k { font-family: var(--mono); font-size: 12px; color: var(--fg-mute); }
+.under .d { font-size: clamp(28px, 7.5vw, 42px); font-weight: 700; letter-spacing: -.01em; }
+.under .s { font-size: 13.5px; color: var(--fg-mute); }
+.scratch canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; transition: opacity .6s ease; }
+.scratch canvas.cleared { opacity: 0; pointer-events: none; }
+.preview .help { font-size: 13px; color: var(--fg-mute); }
+
+/* checks */
+.checks { list-style: none; margin: 0; padding: 0; }
+.checks li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 9px 14px; border-top: 1px solid var(--line); font-size: 14px; }
+.checks li:first-child { border-top: 0; }
+.checks .ok { color: var(--green); font-weight: 700; }
+.checks .warn { color: var(--amber); font-weight: 700; }
+.checks small { color: var(--fg-mute); display: block; }
+
+/* diff */
+.file { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.file-h { background: var(--bg-sub); border-bottom: 1px solid var(--line); padding: 8px 14px; font-family: var(--mono); font-size: 13px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.file-h .st { color: var(--fg-mute); }
+.file-h .st .a { color: var(--green); } .file-h .st .r { color: var(--red); }
+.diff { overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.6; }
+.diff table { border-collapse: collapse; min-width: 100%; }
+.diff td { padding: 0 12px; white-space: pre; }
+.diff td.n { color: var(--fg-mute); text-align: right; user-select: none; width: 1%; padding: 0 8px; opacity: .7; }
+.diff tr.add td { background: var(--code-add); }
+.diff tr.del td { background: var(--code-del); }
+.diff tr.add td.n { background: var(--code-add-mark); }
+.diff tr.del td.n { background: var(--code-del-mark); }
+.diff tr.hunk td { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--fg-mute); }
+.cm { color: var(--fg-mute); font-style: italic; }
+
+.inline { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 12px 14px; border-top: 1px solid var(--line); background: var(--bg); font-family: var(--ui); font-size: 14px; white-space: normal; }
+.inline .av { width: 28px; height: 28px; font-size: 11px; }
+
+/* timeline */
+.tl { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; color: var(--fg-mute); font-size: 14px; align-items: center; }
+.tl .dot { width: 28px; height: 28px; margin-left: 6px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-sub); border: 1px solid var(--line); font-size: 13px; }
+.tl .dot.g { background: var(--green); color: #fff; border-color: var(--green); }
+.tl .dot.p { background: var(--purple); color: #fff; border-color: var(--purple); }
+.tl b { color: var(--fg); }
+
+/* review / merge */
+.merge { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.merge .row { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 14px 16px; border-top: 1px solid var(--line); align-items: start; }
+.merge .row:first-child { border-top: 0; }
+.merge .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 700; }
+.ic.g { background: var(--green); } .ic.a { background: var(--amber); } .ic.r { background: var(--red); } .ic.p { background: var(--purple); }
+.merge h4 { margin: 0; font-size: 15px; }
+.merge p { margin: 2px 0 0; color: var(--fg-mute); font-size: 14px; }
+.merge .actions { padding: 14px 16px; border-top: 1px solid var(--line); background: var(--bg-sub); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn { font: 600 14px var(--ui); border-radius: 7px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: var(--fg-mute); }
+.btn.g { background: var(--green); border-color: var(--green); color: #fff; }
+.btn.g:hover { filter: brightness(1.08); }
+.btn.p { background: var(--purple); border-color: var(--purple); color: #fff; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.btn:focus-visible, .linkish:focus-visible, .tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.toast { font-size: 13.5px; color: var(--red); }
+.pipe { font-family: var(--mono); font-size: 13px; background: var(--bg-sub); border-top: 1px solid var(--line); padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; overflow-x: auto; }
+.pl { display: grid; grid-template-columns: 18px auto 1fr; gap: 10px; white-space: nowrap; color: var(--fg-mute); animation: plin .3s ease both; }
+.pl .nm { color: var(--fg); }
+.pl .rs { text-align: right; }
+.pl.ok .ic2 { color: var(--green); font-weight: 700; }
+.pl.wait .ic2, .pl.wait .rs { color: var(--amber); }
+.pl.wait .ic2 { animation: blink 1s steps(1) infinite; }
+@keyframes plin { from { opacity: 0; transform: translateY(4px); } }
+@keyframes blink { 50% { opacity: .2; } }
+.note { border-top: 1px solid var(--line); padding: 18px 16px 20px; animation: plin .6s ease both; }
+.note .k { font-family: var(--mono); font-size: 12.5px; color: var(--fg-mute); }
+.note p { margin: 6px 0 0; font-size: 17px; line-height: 1.5; max-width: 52ch; }
+.preview { padding: 6px 0 4px; }
+/* intro notification */
+.intro { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: grid; place-items: center; padding: 16px max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px)); transition: opacity .4s ease; }
+.intro.gone { opacity: 0; pointer-events: none; }
+.notif { width: min(100%, 380px); background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.25); display: grid; grid-template-columns: 40px minmax(0,1fr); gap: 12px; animation: drop .5s cubic-bezier(.2,.9,.3,1.2) both; }
+.notif .t { font-size: 12px; color: var(--fg-mute); display: flex; justify-content: space-between; }
+.notif h2 { font-size: 15px; margin: 2px 0; }
+.notif p { margin: 0 0 12px; font-size: 14px; color: var(--fg-mute); }
+@keyframes drop { from { opacity: 0; transform: translateY(-30px); } }
+.final { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.final .links { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* sidebar */
+.side { font-size: 13.5px; }
+.side section { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.side section:first-child { padding-top: 0; }
+.side h5 { margin: 0 0 6px; font-size: 12.5px; color: var(--fg-mute); font-weight: 600; }
+.side .who { display: flex; align-items: center; gap: 8px; }
+.side .who .av { width: 22px; height: 22px; font-size: 10px; }
+.side .labels { display: flex; flex-wrap: wrap; gap: 6px; }
+.bar { height: 8px; border-radius: 99px; background: var(--bg-sub); border: 1px solid var(--line); overflow: hidden; margin-top: 6px; }
+.bar i { display: block; height: 100%; width: 92%; background: var(--green); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+</style>
+
+<!-- Ciao frontendista. S√¨, hai aperto il sorgente. No, il posto esatto qui non c'√®. -->
+
+<div class="intro" id="intro">
+  <div class="notif" role="dialog" aria-labelledby="notifT">
+    <div class="av me" aria-hidden="true">io</div>
+    <div>
+      <div class="t"><span>noi/weekend</span><span>adesso</span></div>
+      <h2 id="notifT">Ti √® stata richiesta una review</h2>
+      <p><b>io</b> ha aperto la PR #1912 e aspetta solo te.</p>
+      <button class="btn g" id="openPr" type="button">Apri la PR</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="repo">
+    <span>üìÅ</span><span>noi</span><span>/</span><b>weekend</b><span class="vis">Private</span>
+  </div>
+
+  <h1>feat: una notte fuori (Smartbox in scadenza) <span class="num">#1912</span></h1>
+  <div class="meta">
+    <span class="state" id="state">‚üü Open</span>
+    <span id="metaText"><b>io</b> vuole fare merge di 1 commit in <span class="branch">dicembre</span> da <span class="branch">weekend-fuori</span></span>
+  </div>
+
+  <nav class="tabs" aria-label="Sezioni">
+    <a href="#conversation" class="on">Conversation <span class="cnt">2</span></a>
+    <a href="#checks">Checks <span class="cnt">4</span></a>
+    <a href="#files">Files changed <span class="cnt">2</span></a>
+  </nav>
+
+  <div class="grid">
+    <div class="main">
+
+      <!-- PR description -->
+      <div class="c" id="conversation">
+        <div class="av me" aria-hidden="true">io</div>
+        <div class="box">
+          <div class="box-h"><b>io</b> ha aperto questa pull request <span class="tag">Author</span></div>
+          <div class="md">
+            <h3>Contesto</h3>
+            <p>Avevo una Smartbox che stava per scadere (sono passati tre anni, lo so) e ho dato un‚Äôocchiata ai giorni e ai posti disponibili.</p>
+            <p>Le uniche date libere nel weekend erano queste, il resto era tutto durante la settimana. Quindi ho pensato che potessimo approfittarne insieme.</p>
+
+            <h3>Cosa cambia</h3>
+            <ul>
+              <li class="task"><input type="checkbox" checked disabled aria-label="fatto">staccare un po‚Äô dalla routine</li>
+              <li class="task"><input type="checkbox" checked disabled aria-label="fatto">fare qualcosa di diverso</li>
+              <li class="task"><input type="checkbox" checked disabled aria-label="fatto">passare una notte insieme, visto che non c‚Äô√® mai la possibilit√†</li>
+            </ul>
+
+            <h3>Dove</h3>
+            <p>Non troppo lontano da Torino: era il pi√π vicino disponibile. Da qualche parte tra Monferrato e Langhe. L‚Äôindirizzo esatto √® una variabile <code>private</code>, lo scopri a runtime.</p>
+
+            <h3>Quando</h3>
+            <div class="preview" id="preview">
+              <div class="scratch" id="scratch">
+                <div class="under" aria-live="polite">
+                  <span class="k">const quando =</span>
+                  <span class="d">19 ‚Äì 20 dicembre</span>
+                  <span class="s">sabato e domenica ¬∑ una notte ¬∑ 2 persone</span>
+                </div>
+                <canvas id="card" aria-label="Gratta per scoprire la data"></canvas>
+              </div>
+              <div class="help" id="scratchHelp">Gratta col dito per vedere la data ¬∑ <button class="linkish" id="revealBtn" type="button">rivela senza grattare</button></div>
+            </div>
+
+            <h3>Note per il reviewer</h3>
+            <p>Te lo dico con largo anticipo perch√© so che sei sempre impegnato, un vero businessman‚Ä¶ per prenotare un appuntamento con te bisogna muoversi con mesi di anticipo.</p>
+            <p>Quindi vedi di tenerti libero, se hai voglia di questa piccola proposta.</p>
+
+            <div class="callout">
+              <span class="t">‚ö† BREAKING CHANGE</span>
+              Purtroppo per√≤ la macchina la devi mettere tu‚Ä¶ (a meno che non vuoi che andiamo con qualche mezzo alternativo, vedi <button class="linkish" id="issueBtn" type="button" aria-expanded="false" aria-controls="issue">issue #2</button>)
+            </div>
+            <div class="issue" id="issue" hidden>
+              <table>
+                <thead><tr><th>#2 ¬∑ Mezzi alternativi</th><th>Tempo stimato</th><th>Stato</th></tr></thead>
+                <tbody>
+                  <tr><td>A piedi</td><td>arriviamo per Pasqua</td><td><span class="label" style="background:var(--red-bg);color:var(--red)">wontfix</span></td></tr>
+                  <tr><td>Monopattino</td><td>non pervenuto</td><td><span class="label" style="background:var(--red-bg);color:var(--red)">wontfix</span></td></tr>
+                  <tr><td>Bici</td><td>una giornata</td><td><span class="label" style="background:var(--red-bg);color:var(--red)">wontfix</span></td></tr>
+                  <tr><td>Treno + bus + cambi</td><td>dipende dalla fortuna</td><td><span class="label" style="background:var(--bg-sub);color:var(--fg-mute)">flaky</span></td></tr>
+                  <tr class="best"><td>La tua macchina</td><td>circa un‚Äôora</td><td><span class="label" style="background:var(--green-bg);color:var(--green)">‚úì approvato</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- checks -->
+      <div class="c" id="checks">
+        <div class="av bot" aria-hidden="true">‚úì</div>
+        <div class="box">
+          <div class="box-h"><b>Checks</b> ¬∑ 3 superati, 1 richiede il reviewer</div>
+          <ul class="checks">
+            <li><span class="ok">‚úì</span><span>build / smartbox<small>Voucher valido, scadenza imminente. Usato appena in tempo.</small></span></li>
+            <li><span class="ok">‚úì</span><span>lint / tono<small>0 cuoricini, 0 frasi sdolcinate. Clean.</small></span></li>
+            <li><span class="ok">‚úì</span><span>lighthouse<small>Performance 100 ¬∑ Accessibilit√† 100 ¬∑ Aspettative: nella norma</small></span></li>
+            <li><span class="warn">!</span><span>check / autista<small>Richiede un‚Äôazione del reviewer: portare la macchina.</small></span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- files changed -->
+      <div class="c" id="files">
+        <div class="av me" aria-hidden="true">io</div>
+        <div class="main" style="gap:14px">
+
+          <div class="file">
+            <div class="file-h"><span>src/styles/routine.css</span><span class="st"><span class="a">+1</span> <span class="r">‚àí1</span></span></div>
+            <div class="diff"><table>
+              <tr class="hunk"><td class="n">‚Ä¶</td><td>@@ -1,3 +1,3 @@</td></tr>
+              <tr><td class="n">1</td><td>.routine {</td></tr>
+              <tr class="del"><td class="n">2</td><td>-  display: block;</td></tr>
+              <tr class="add"><td class="n">2</td><td>+  display: none; <span class="cm">/* almeno per una notte */</span></td></tr>
+              <tr><td class="n">3</td><td>}</td></tr>
+            </table></div>
+          </div>
+
+          <div class="file">
+            <div class="file-h"><span>package.json</span><span class="st"><span class="a">+2</span> <span class="r">‚àí0</span></span></div>
+            <div class="diff"><table>
+              <tr class="hunk"><td class="n">‚Ä¶</td><td>@@ -8,4 +8,6 @@</td></tr>
+              <tr><td class="n">8</td><td>  "dependencies": {</td></tr>
+              <tr><td class="n">9</td><td>    "lavoro": "^24.7.0",</td></tr>
+              <tr class="add"><td class="n">10</td><td>+   "smartbox": "3.0.0-quasi-scaduta",</td></tr>
+              <tr class="add"><td class="n">11</td><td>+   "macchina": "la-tua",</td></tr>
+              <tr><td class="n">12</td><td>  }</td></tr>
+            </table></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- timeline -->
+      <div class="tl"><span class="dot">üëÅ</span><span><b>io</b> ha richiesto una review a <b>te</b></span></div>
+      <div id="timeline"></div>
+
+      <!-- merge box -->
+      <div class="c" id="review">
+        <div class="av you" aria-hidden="true">tu</div>
+        <div class="merge" id="mergeBox">
+          <div class="row" id="rowReview">
+            <span class="ic a">!</span>
+            <div><h4>Review richiesta</h4><p>Serve 1 approvazione per fare merge. Il reviewer sei tu.</p></div>
+          </div>
+          <div class="row">
+            <span class="ic g">‚úì</span>
+            <div><h4>Tutti i check superati</h4><p>Tranne quello dell‚Äôautista, ma quello lo risolvi tu.</p></div>
+          </div>
+          <div class="row">
+            <span class="ic g">‚úì</span>
+            <div><h4>Nessun conflitto con il branch <span class="branch">dicembre</span></h4><p>L‚Äôagenda del 19 e del 20 risulta libera. Per ora.</p></div>
+          </div>
+          <div class="actions" id="actions">
+            <button class="btn g" id="approveBtn" type="button">‚úì Approve</button>
+            <button class="btn" id="changesBtn" type="button">Request changes</button>
+            <span class="toast" id="toast" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- sidebar -->
+    <aside class="side" aria-label="Dettagli">
+      <section><h5>Reviewers</h5><div class="who"><span class="av you" aria-hidden="true">tu</span><span id="revState">tu ¬∑ in attesa</span></div></section>
+      <section><h5>Assignees</h5><div class="who"><span class="av me" aria-hidden="true">io</span>io (ha gi√† fatto tutto)</div></section>
+      <section><h5>Labels</h5><div class="labels">
+        <span class="label" style="background:var(--green-bg);color:var(--green)">weekend</span>
+        <span class="label" style="background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)">smartbox</span>
+        <span class="label" style="background:var(--red-bg);color:var(--red)">guidi-tu</span>
+        <span class="label" style="background:var(--bg-sub);color:var(--fg-mute)">no-pressure</span>
+      </div></section>
+      <section><h5>Milestone</h5>Dicembre<div class="bar"><i></i></div><small style="color:var(--fg-mute)">manca solo il tuo ok</small></section>
+      <section><h5>Development</h5>Chiude <span class="mono">#1 la routine</span></section>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  var WA_TEXT = [
+    'üü£ PR #1912 merged',
+    'noi/weekend ¬∑ feat: una notte fuori',
+    '',
+    '‚úî review: approved (LGTM)',
+    '‚úî check/autista: guido io',
+    'üìÖ deploy: 19‚Äì20 dicembre',
+    '',
+    '‚Äî inviato dall‚Äôhook notifica-autrice'
+  ].join('\n');
+  var CAL_URL = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + '&text=' + encodeURIComponent('Weekend fuori (guido io)')
+    + '&dates=20261219/20261221'
+    + '&details=' + encodeURIComponent('Smartbox in scadenza. Posto: sorpresa. Portare: macchina, patente.');
+
+  try { console.log('%cnpm run weekend\n> tieniti libero il 19 e il 20 dicembre', 'font:13px monospace;color:#7a4fd6'); } catch (e) {}
+
+  var intro = document.getElementById('intro');
+  document.getElementById('openPr').addEventListener('click', function () {
+    intro.classList.add('gone');
+    setTimeout(function () { intro.hidden = true; paint(); }, 450);
+  });
+
+  // tabs highlight
+  var tabs = document.querySelectorAll('.tabs a');
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      tabs.forEach(function (x) { x.classList.remove('on'); });
+      t.classList.add('on');
+    });
+  });
+
+  // issue #2
+  var issueBtn = document.getElementById('issueBtn');
+  var issue = document.getElementById('issue');
+  issueBtn.addEventListener('click', function () {
+    issue.hidden = !issue.hidden;
+    issueBtn.setAttribute('aria-expanded', String(!issue.hidden));
+  });
+
+  // ---------- scratch card ----------
+  var canvas = document.getElementById('card');
+  var ctx = canvas.getContext('2d');
+  var wrap = document.getElementById('scratch');
+  var help = document.getElementById('scratchHelp');
+  var cleared = false, drawing = false, last = null, moves = 0;
+
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+  function paint() {
+    if (cleared) return;
+    var r = wrap.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    var g = ctx.createLinearGradient(0, 0, r.width, r.height);
+    g.addColorStop(0, cssVar('--scratch-a'));
+    g.addColorStop(.5, cssVar('--scratch-b'));
+    g.addColorStop(1, cssVar('--scratch-a'));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, r.width, r.height);
+    // noise dots
+    ctx.fillStyle = 'rgba(255,255,255,.18)';
+    for (var i = 0; i < 260; i++) ctx.fillRect(Math.random() * r.width, Math.random() * r.height, 1.5, 1.5);
+    ctx.fillStyle = 'rgba(20,24,30,.62)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 ' + Math.max(15, r.width / 20) + 'px "JetBrains Mono", monospace';
+    ctx.fillText('// gratta qui', r.width / 2, r.height / 2 - 10);
+    ctx.font = '400 ' + Math.max(11, r.width / 34) + 'px "JetBrains Mono", monospace';
+    ctx.fillText('git checkout weekend-fuori', r.width / 2, r.height / 2 + 18);
+  }
+
+  function pos(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function scratchTo(p) {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(30, canvas.getBoundingClientRect().width / 11);
+    ctx.beginPath();
+    ctx.moveTo(last ? last.x : p.x, last ? last.y : p.y);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    last = p;
+    if (++moves % 12 === 0) checkCleared();
+  }
+  function checkCleared() {
+    try {
+      var d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      var clear = 0, total = 0;
+      for (var i = 3; i < d.length; i += 4 * 40) { total++; if (d[i] < 40) clear++; }
+      if (clear / total > 0.45) reveal();
+    } catch (e) { /* ignore */ }
+  }
+  function reveal() {
+    if (cleared) return;
+    cleared = true;
+    canvas.classList.add('cleared');
+    help.innerHTML = '<b>Deploy riuscito.</b> Ora salvatelo in agenda: sabato 19 e domenica 20 dicembre.';
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    drawing = true; last = null;
+    try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
+    scratchTo(pos(e));
+  });
+  canvas.addEventListener('pointermove', function (e) { if (drawing) scratchTo(pos(e)); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+    canvas.addEventListener(ev, function () { drawing = false; last = null; checkCleared(); });
+  });
+  document.getElementById('revealBtn').addEventListener('click', reveal);
+
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+  paint();
+  var rt;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(paint, 150); });
+
+  // ---------- review / merge ----------
+  var actions = document.getElementById('actions');
+  var toast = document.getElementById('toast');
+  var timeline = document.getElementById('timeline');
+  var changesTries = 0;
+  var changesMsgs = [
+    'Non hai i permessi per richiedere modifiche. Il branch dicembre √® protetto.',
+    'Le altre date erano tutte in settimana. Le modifiche non sono ammesse.',
+    'Riprova tra tre anni, quando scade la prossima Smartbox.'
+  ];
+
+  function tl(icon, cls, html) {
+    var d = document.createElement('div');
+    d.className = 'tl';
+    d.style.marginBottom = '14px';
+    d.innerHTML = '<span class="dot ' + cls + '">' + icon + '</span><span>' + html + '</span>';
+    timeline.appendChild(d);
+  }
+
+  document.getElementById('changesBtn').addEventListener('click', function () {
+    toast.textContent = changesMsgs[Math.min(changesTries, changesMsgs.length - 1)];
+    changesTries++;
+  });
+
+  document.getElementById('approveBtn').addEventListener('click', function () {
+    toast.textContent = '';
+    tl('‚úì', 'g', '<b>tu</b> ha approvato queste modifiche ¬∑ <span class="mono">LGTM</span>');
+    document.getElementById('revState').textContent = 'tu ¬∑ approvato ‚úì';
+    var row = document.getElementById('rowReview');
+    row.innerHTML = '<span class="ic g">‚úì</span><div><h4>Modifiche approvate</h4><p>1 approvazione su 1. Puoi fare merge.</p></div>';
+    actions.innerHTML = '<button class="btn p" id="mergeBtn" type="button">Merge pull request</button>';
+    document.getElementById('mergeBtn').addEventListener('click', merge);
+    document.getElementById('mergeBtn').focus();
+  });
+
+  function merge() {
+    var st = document.getElementById('state');
+    st.textContent = '‚Æå Merged';
+    st.classList.add('merged');
+    document.getElementById('metaText').innerHTML = '<b>tu</b> ha fatto merge di 1 commit in <span class="branch">dicembre</span> da <span class="branch">weekend-fuori</span>';
+    tl('‚Æå', 'p', '<b>tu</b> ha fatto merge di <span class="branch">weekend-fuori</span> in <span class="branch">dicembre</span>');
+    var box = document.getElementById('mergeBox');
+    box.innerHTML = '<div class="row"><span class="ic p">‚Æå</span><div><h4>Pull request unita</h4><p>Partono gli hook post-merge‚Ä¶</p></div></div>'
+      + '<div class="pipe" id="pipe" aria-live="polite"></div>'
+      + '<div class="final" id="final" hidden><div class="links">'
+      + '<a class="btn g" id="waLink" target="_blank" rel="noopener">‚ñ∂ Run notifica-autrice</a>'
+      + '<a class="btn" id="calLink" target="_blank" rel="noopener">Aggiungi al calendario</a>'
+      + '</div><p style="margin:0;color:var(--fg-mute);font-size:13.5px">L‚Äôunico step che non si automatizza: si apre WhatsApp con la notifica gi√† scritta, tu scegli me e premi invia.</p></div>';
+    var wa = document.getElementById('waLink');
+    wa.href = 'https://wa.me/?text=' + encodeURIComponent(WA_TEXT);
+    document.getElementById('calLink').href = CAL_URL;
+    window.scrollTo({ top: box.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
+    runPipeline(wa);
+  }
+
+  function runPipeline(wa) {
+    var pipe = document.getElementById('pipe');
+    var steps = [
+      ['$', 'git push origin dicembre', ''],
+      ['‚úì', 'deploy weekend-fuori ‚Üí produzione', '19‚Äì20/12'],
+      ['‚úì', 'hook blocca-agenda', 'sab 19, dom 20'],
+      ['‚úì', 'hook controlla-patente', 'ok'],
+      ['‚úì', 'hook carica-playlist-viaggio', 'a te la scelta'],
+      ['‚Ä¶', 'hook notifica-autrice', 'in attesa di trigger manuale']
+    ];
+    var i = 0;
+    var last;
+    (function next() {
+      if (i >= steps.length) {
+        last.classList.add('wait');
+        document.getElementById('final').hidden = false;
+        var note = document.createElement('div');
+        note.className = 'note';
+        note.innerHTML = '<span class="k">// fuori dal codice</span>'
+          + '<p>Battute a parte: mi fa piacere passare un po‚Äô di tempo con te, lontano dal solito giro. Tutto qui.</p>';
+        document.getElementById('mergeBox').appendChild(note);
+        return;
+      }
+      var s = steps[i++];
+      var row = document.createElement('div');
+      row.className = 'pl' + (s[0] === '‚úì' ? ' ok' : '');
+      row.innerHTML = '<span class="ic2">' + s[0] + '</span><span class="nm">' + s[1] + '</span><span class="rs">' + s[2] + '</span>';
+      pipe.appendChild(row);
+      last = row;
+      setTimeout(next, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 520);
+    })();
+    wa.addEventListener('click', function () {
+      if (!last) return;
+      last.classList.remove('wait');
+      last.classList.add('ok');
+      last.querySelector('.ic2').textContent = '‚úì';
+      last.querySelector('.rs').textContent = 'inviata (se hai premuto invia)';
+    });
+  }
+})();
+</script>
