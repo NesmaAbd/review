@@ -48,6 +48,10 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
 body {
   background: var(--bg); color: var(--fg); font-family: var(--ui); font-size: 15px; line-height: 1.55;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -211,6 +215,33 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
 .bar { height: 8px; border-radius: 99px; background: var(--bg-sub); border: 1px solid var(--line); overflow: hidden; margin-top: 6px; }
 .bar i { display: block; height: 100%; width: 92%; background: var(--green); }
 
+/* phone: drop the avatar gutter so content gets the full width */
+@media (max-width: 600px) {
+  body { font-size: 15.5px; }
+  .wrap { padding-block: 14px 48px; }
+  h1 { font-size: 22px; margin-top: 12px; }
+  .meta { gap: 8px; font-size: 13.5px; }
+  .tabs { margin: 10px -16px 16px; padding: 0 12px; }
+  .tabs a { padding: 9px 10px; font-size: 13.5px; }
+  .c { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .c > .av { display: none; }
+  .tl { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; }
+  .tl .dot { margin-left: 0; }
+  .md { padding: 4px 14px 12px; }
+  .md h3 { font-size: 16px; margin-top: 16px; }
+  .box-h, .file-h { padding: 8px 12px; }
+  .checks li { padding: 9px 12px; }
+  .diff { font-size: 12px; }
+  .diff td { white-space: pre-wrap; word-break: break-word; }
+  .merge .row { padding: 12px; gap: 10px; }
+  .merge .actions, .final { padding: 12px; }
+  .merge .actions .btn, .final .links .btn { flex: 1 1 auto; justify-content: center; }
+  .pl { grid-template-columns: 16px minmax(0, 1fr); }
+  .pl .rs { grid-column: 2; text-align: left; font-size: 12px; }
+  .pl .nm { white-space: normal; }
+  .side { display: none; }
+  .guide { font-size: 14px; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 </style>
 
@@ -571,19 +602,21 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
   } else { seen.checks = seen.files = true; }
 
   document.getElementById('approveBtn').addEventListener('click', function (ev) {
-    var missing = !seen.checks ? 'checks' : (!seen.files ? 'files' : null);
+    var missing = !cleared ? 'preview' : (!seen.checks ? 'checks' : (!seen.files ? 'files' : null));
     if (missing) {
       ev.stopImmediatePropagation();
-      toast.textContent = missing === 'checks'
-        ? 'Review incompleta: non hai letto i check. Ti ci porto io.'
-        : 'Review incompleta: mancano i file modificati. Ti ci porto io.';
+      toast.textContent = {
+        preview: 'Prima gratta il gratta e vinci: non si approva senza sapere la data. Ti ci porto io.',
+        checks: 'Review incompleta: non hai letto i check. Ti ci porto io.',
+        files: 'Review incompleta: mancano i file modificati. Ti ci porto io.'
+      }[missing];
       var t = document.getElementById(missing);
       window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 20, behavior: 'smooth' });
       return;
     }
   });
   document.getElementById('approveBtn').addEventListener('click', function () {
-    if (!seen.checks || !seen.files) return;
+    if (!cleared || !seen.checks || !seen.files) return;
     ping('PR #1912 approvata', 'Ha premuto Approve. Manca solo il merge…', ['white_check_mark']);
     toast.textContent = '';
     tl('✓', 'g', '<b>tu</b> ha approvato queste modifiche · <span class="mono">LGTM</span>');
