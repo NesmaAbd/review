@@ -239,7 +239,7 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
 
   <nav class="tabs" aria-label="Sezioni">
     <a href="#conversation" class="on">Conversation <span class="cnt">2</span></a>
-    <a href="#checks">Checks <span class="cnt">4</span></a>
+    <a href="#checks">Checks <span class="cnt">5</span></a>
     <a href="#files">Files changed <span class="cnt">2</span></a>
   </nav>
 
@@ -307,9 +307,10 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
       <div class="c" id="checks">
         <div class="av bot" aria-hidden="true">✓</div>
         <div class="box">
-          <div class="box-h"><b>Checks</b> · 3 superati, 1 richiede il reviewer</div>
+          <div class="box-h"><b>Checks</b> · 4 superati, 1 richiede il reviewer</div>
           <ul class="checks">
             <li><span class="ok">✓</span><span>build / smartbox<small>Voucher valido, scadenza imminente. Usato appena in tempo.</small></span></li>
+            <li><span class="ok">✓</span><span>effort / autrice<small>Tempo impiegato per preparare tutto questo con l’amico Claude: da apprezzare. Punti che mi darei da sola: ∞</small></span></li>
             <li><span class="ok">✓</span><span>lint / tono<small>0 cuoricini, 0 frasi sdolcinate. Clean.</small></span></li>
             <li><span class="ok">✓</span><span>lighthouse<small>Performance 100 · Accessibilità 100 · Aspettative: nella norma</small></span></li>
             <li><span class="warn">!</span><span>check / autista<small>Richiede un’azione del reviewer: portare la macchina.</small></span></li>
@@ -402,9 +403,7 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
     '',
     '✔ review: approved (LGTM)',
     '✔ check/autista: guido io',
-    '📅 deploy: 19–20 dicembre',
-    '',
-    '— inviato dall’hook notifica-autrice'
+    '📅 deploy: 19–20 dicembre'
   ].join('\n');
   var CAL_URL = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
     + '&text=' + encodeURIComponent('Weekend fuori (guido io)')
@@ -577,9 +576,9 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
     box.innerHTML = '<div class="row"><span class="ic p">⮌</span><div><h4>Pull request unita</h4><p>Partono gli hook post-merge…</p></div></div>'
       + '<div class="pipe" id="pipe" aria-live="polite"></div>'
       + '<div class="final" id="final" hidden><div class="links">'
-      + '<a class="btn g" id="waLink" target="_blank" rel="noopener">▶ Run notifica-autrice</a>'
       + '<a class="btn" id="calLink" target="_blank" rel="noopener">Aggiungi al calendario</a>'
-      + '</div><p style="margin:0;color:var(--fg-mute);font-size:13.5px">L’unico step che non si automatizza: si apre WhatsApp con la notifica già scritta, tu scegli me e premi invia.</p></div>';
+      + '<a class="btn" id="waLink" target="_blank" rel="noopener">Rispondimi su WhatsApp</a>'
+      + '</div><p style="margin:0;color:var(--fg-mute);font-size:13.5px">La notifica del merge mi è già arrivata. Se vuoi commentare la PR, sai dove trovarmi.</p></div>';
     var wa = document.getElementById('waLink');
     wa.href = 'https://wa.me/?text=' + encodeURIComponent(WA_TEXT);
     document.getElementById('calLink').href = CAL_URL;
@@ -595,13 +594,12 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
       ['✓', 'hook blocca-agenda', 'sab 19, dom 20'],
       ['✓', 'hook controlla-patente', 'ok'],
       ['✓', 'hook carica-playlist-viaggio', 'a te la scelta'],
-      ['…', 'hook notifica-autrice', 'in attesa di trigger manuale']
+      ['✓', 'hook notifica-autrice', 'consegnata']
     ];
     var i = 0;
     var last;
     (function next() {
       if (i >= steps.length) {
-        last.classList.add('wait');
         document.getElementById('final').hidden = false;
         var note = document.createElement('div');
         note.className = 'note';
@@ -618,13 +616,6 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
       last = row;
       setTimeout(next, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 520);
     })();
-    wa.addEventListener('click', function () {
-      if (!last) return;
-      last.classList.remove('wait');
-      last.classList.add('ok');
-      last.querySelector('.ic2').textContent = '✓';
-      last.querySelector('.rs').textContent = 'inviata (se hai premuto invia)';
-    });
   }
 })();
 </script>
