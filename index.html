@@ -1,10 +1,12 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PR #1912 weekend-fuori</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: a code-review page ‚Äî header, PR body + sidebar (stacks on phone), diff blocks, review box at the end. */
+/* Layout: a code-review page — header, PR body + sidebar (stacks on phone), diff blocks, review box at the end. */
 :root {
   --bg: #ffffff;
   --bg-sub: #f5f7f9;
@@ -210,14 +212,14 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 </style>
 
-<!-- Ciao frontendista. S√¨, hai aperto il sorgente. No, il posto esatto qui non c'√®. -->
+<!-- Ciao frontendista. Sì, hai aperto il sorgente. No, il posto esatto qui non c'è. -->
 
 <div class="intro" id="intro">
   <div class="notif" role="dialog" aria-labelledby="notifT">
     <div class="av me" aria-hidden="true">io</div>
     <div>
       <div class="t"><span>noi/weekend</span><span>adesso</span></div>
-      <h2 id="notifT">Ti √® stata richiesta una review</h2>
+      <h2 id="notifT">Ti è stata richiesta una review</h2>
       <p><b>io</b> ha aperto la PR #1912 e aspetta solo te.</p>
       <button class="btn g" id="openPr" type="button">Apri la PR</button>
     </div>
@@ -226,12 +228,12 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
 
 <div class="wrap">
   <div class="repo">
-    <span>üìÅ</span><span>noi</span><span>/</span><b>weekend</b><span class="vis">Private</span>
+    <span>📁</span><span>noi</span><span>/</span><b>weekend</b><span class="vis">Private</span>
   </div>
 
   <h1>feat: una notte fuori (Smartbox in scadenza) <span class="num">#1912</span></h1>
   <div class="meta">
-    <span class="state" id="state">‚üü Open</span>
+    <span class="state" id="state">⟟ Open</span>
     <span id="metaText"><b>io</b> vuole fare merge di 1 commit in <span class="branch">dicembre</span> da <span class="branch">weekend-fuori</span></span>
   </div>
 
@@ -251,49 +253,49 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
           <div class="box-h"><b>io</b> ha aperto questa pull request <span class="tag">Author</span></div>
           <div class="md">
             <h3>Contesto</h3>
-            <p>Avevo una Smartbox che stava per scadere (sono passati tre anni, lo so) e ho dato un‚Äôocchiata ai giorni e ai posti disponibili.</p>
+            <p>Avevo una Smartbox che stava per scadere (sono passati tre anni, lo so) e ho dato un’occhiata ai giorni e ai posti disponibili.</p>
             <p>Le uniche date libere nel weekend erano queste, il resto era tutto durante la settimana. Quindi ho pensato che potessimo approfittarne insieme.</p>
 
             <h3>Cosa cambia</h3>
             <ul>
-              <li class="task"><input type="checkbox" checked disabled aria-label="fatto">staccare un po‚Äô dalla routine</li>
+              <li class="task"><input type="checkbox" checked disabled aria-label="fatto">staccare un po’ dalla routine</li>
               <li class="task"><input type="checkbox" checked disabled aria-label="fatto">fare qualcosa di diverso</li>
-              <li class="task"><input type="checkbox" checked disabled aria-label="fatto">passare una notte insieme, visto che non c‚Äô√® mai la possibilit√†</li>
+              <li class="task"><input type="checkbox" checked disabled aria-label="fatto">passare una notte insieme, visto che non c’è mai la possibilità</li>
             </ul>
 
             <h3>Dove</h3>
-            <p>Non troppo lontano da Torino: era il pi√π vicino disponibile. Da qualche parte tra Monferrato e Langhe. L‚Äôindirizzo esatto √® una variabile <code>private</code>, lo scopri a runtime.</p>
+            <p>Non troppo lontano da Torino: era il più vicino disponibile. Da qualche parte tra Monferrato e Langhe. L’indirizzo esatto è una variabile <code>private</code>, lo scopri a runtime.</p>
 
             <h3>Quando</h3>
             <div class="preview" id="preview">
               <div class="scratch" id="scratch">
                 <div class="under" aria-live="polite">
                   <span class="k">const quando =</span>
-                  <span class="d">19 ‚Äì 20 dicembre</span>
-                  <span class="s">sabato e domenica ¬∑ una notte ¬∑ 2 persone</span>
+                  <span class="d">19 – 20 dicembre</span>
+                  <span class="s">sabato e domenica · una notte · 2 persone</span>
                 </div>
                 <canvas id="card" aria-label="Gratta per scoprire la data"></canvas>
               </div>
-              <div class="help" id="scratchHelp">Gratta col dito per vedere la data ¬∑ <button class="linkish" id="revealBtn" type="button">rivela senza grattare</button></div>
+              <div class="help" id="scratchHelp">Gratta col dito per vedere la data · <button class="linkish" id="revealBtn" type="button">rivela senza grattare</button></div>
             </div>
 
             <h3>Note per il reviewer</h3>
-            <p>Te lo dico con largo anticipo perch√© so che sei sempre impegnato, un vero businessman‚Ä¶ per prenotare un appuntamento con te bisogna muoversi con mesi di anticipo.</p>
+            <p>Te lo dico con largo anticipo perché so che sei sempre impegnato, un vero businessman… per prenotare un appuntamento con te bisogna muoversi con mesi di anticipo.</p>
             <p>Quindi vedi di tenerti libero, se hai voglia di questa piccola proposta.</p>
 
             <div class="callout">
-              <span class="t">‚ö† BREAKING CHANGE</span>
-              Purtroppo per√≤ la macchina la devi mettere tu‚Ä¶ (a meno che non vuoi che andiamo con qualche mezzo alternativo, vedi <button class="linkish" id="issueBtn" type="button" aria-expanded="false" aria-controls="issue">issue #2</button>)
+              <span class="t">⚠ BREAKING CHANGE</span>
+              Purtroppo però la macchina la devi mettere tu… (a meno che non vuoi che andiamo con qualche mezzo alternativo, vedi <button class="linkish" id="issueBtn" type="button" aria-expanded="false" aria-controls="issue">issue #2</button>)
             </div>
             <div class="issue" id="issue" hidden>
               <table>
-                <thead><tr><th>#2 ¬∑ Mezzi alternativi</th><th>Tempo stimato</th><th>Stato</th></tr></thead>
+                <thead><tr><th>#2 · Mezzi alternativi</th><th>Tempo stimato</th><th>Stato</th></tr></thead>
                 <tbody>
                   <tr><td>A piedi</td><td>arriviamo per Pasqua</td><td><span class="label" style="background:var(--red-bg);color:var(--red)">wontfix</span></td></tr>
                   <tr><td>Monopattino</td><td>non pervenuto</td><td><span class="label" style="background:var(--red-bg);color:var(--red)">wontfix</span></td></tr>
                   <tr><td>Bici</td><td>una giornata</td><td><span class="label" style="background:var(--red-bg);color:var(--red)">wontfix</span></td></tr>
                   <tr><td>Treno + bus + cambi</td><td>dipende dalla fortuna</td><td><span class="label" style="background:var(--bg-sub);color:var(--fg-mute)">flaky</span></td></tr>
-                  <tr class="best"><td>La tua macchina</td><td>circa un‚Äôora</td><td><span class="label" style="background:var(--green-bg);color:var(--green)">‚úì approvato</span></td></tr>
+                  <tr class="best"><td>La tua macchina</td><td>circa un’ora</td><td><span class="label" style="background:var(--green-bg);color:var(--green)">✓ approvato</span></td></tr>
                 </tbody>
               </table>
             </div>
@@ -303,14 +305,14 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
 
       <!-- checks -->
       <div class="c" id="checks">
-        <div class="av bot" aria-hidden="true">‚úì</div>
+        <div class="av bot" aria-hidden="true">✓</div>
         <div class="box">
-          <div class="box-h"><b>Checks</b> ¬∑ 3 superati, 1 richiede il reviewer</div>
+          <div class="box-h"><b>Checks</b> · 3 superati, 1 richiede il reviewer</div>
           <ul class="checks">
-            <li><span class="ok">‚úì</span><span>build / smartbox<small>Voucher valido, scadenza imminente. Usato appena in tempo.</small></span></li>
-            <li><span class="ok">‚úì</span><span>lint / tono<small>0 cuoricini, 0 frasi sdolcinate. Clean.</small></span></li>
-            <li><span class="ok">‚úì</span><span>lighthouse<small>Performance 100 ¬∑ Accessibilit√† 100 ¬∑ Aspettative: nella norma</small></span></li>
-            <li><span class="warn">!</span><span>check / autista<small>Richiede un‚Äôazione del reviewer: portare la macchina.</small></span></li>
+            <li><span class="ok">✓</span><span>build / smartbox<small>Voucher valido, scadenza imminente. Usato appena in tempo.</small></span></li>
+            <li><span class="ok">✓</span><span>lint / tono<small>0 cuoricini, 0 frasi sdolcinate. Clean.</small></span></li>
+            <li><span class="ok">✓</span><span>lighthouse<small>Performance 100 · Accessibilità 100 · Aspettative: nella norma</small></span></li>
+            <li><span class="warn">!</span><span>check / autista<small>Richiede un’azione del reviewer: portare la macchina.</small></span></li>
           </ul>
         </div>
       </div>
@@ -321,9 +323,9 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
         <div class="main" style="gap:14px">
 
           <div class="file">
-            <div class="file-h"><span>src/styles/routine.css</span><span class="st"><span class="a">+1</span> <span class="r">‚àí1</span></span></div>
+            <div class="file-h"><span>src/styles/routine.css</span><span class="st"><span class="a">+1</span> <span class="r">−1</span></span></div>
             <div class="diff"><table>
-              <tr class="hunk"><td class="n">‚Ä¶</td><td>@@ -1,3 +1,3 @@</td></tr>
+              <tr class="hunk"><td class="n">…</td><td>@@ -1,3 +1,3 @@</td></tr>
               <tr><td class="n">1</td><td>.routine {</td></tr>
               <tr class="del"><td class="n">2</td><td>-  display: block;</td></tr>
               <tr class="add"><td class="n">2</td><td>+  display: none; <span class="cm">/* almeno per una notte */</span></td></tr>
@@ -332,9 +334,9 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
           </div>
 
           <div class="file">
-            <div class="file-h"><span>package.json</span><span class="st"><span class="a">+2</span> <span class="r">‚àí0</span></span></div>
+            <div class="file-h"><span>package.json</span><span class="st"><span class="a">+2</span> <span class="r">−0</span></span></div>
             <div class="diff"><table>
-              <tr class="hunk"><td class="n">‚Ä¶</td><td>@@ -8,4 +8,6 @@</td></tr>
+              <tr class="hunk"><td class="n">…</td><td>@@ -8,4 +8,6 @@</td></tr>
               <tr><td class="n">8</td><td>  "dependencies": {</td></tr>
               <tr><td class="n">9</td><td>    "lavoro": "^24.7.0",</td></tr>
               <tr class="add"><td class="n">10</td><td>+   "smartbox": "3.0.0-quasi-scaduta",</td></tr>
@@ -347,7 +349,7 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
       </div>
 
       <!-- timeline -->
-      <div class="tl"><span class="dot">üëÅ</span><span><b>io</b> ha richiesto una review a <b>te</b></span></div>
+      <div class="tl"><span class="dot">👁</span><span><b>io</b> ha richiesto una review a <b>te</b></span></div>
       <div id="timeline"></div>
 
       <!-- merge box -->
@@ -359,15 +361,15 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
             <div><h4>Review richiesta</h4><p>Serve 1 approvazione per fare merge. Il reviewer sei tu.</p></div>
           </div>
           <div class="row">
-            <span class="ic g">‚úì</span>
-            <div><h4>Tutti i check superati</h4><p>Tranne quello dell‚Äôautista, ma quello lo risolvi tu.</p></div>
+            <span class="ic g">✓</span>
+            <div><h4>Tutti i check superati</h4><p>Tranne quello dell’autista, ma quello lo risolvi tu.</p></div>
           </div>
           <div class="row">
-            <span class="ic g">‚úì</span>
-            <div><h4>Nessun conflitto con il branch <span class="branch">dicembre</span></h4><p>L‚Äôagenda del 19 e del 20 risulta libera. Per ora.</p></div>
+            <span class="ic g">✓</span>
+            <div><h4>Nessun conflitto con il branch <span class="branch">dicembre</span></h4><p>L’agenda del 19 e del 20 risulta libera. Per ora.</p></div>
           </div>
           <div class="actions" id="actions">
-            <button class="btn g" id="approveBtn" type="button">‚úì Approve</button>
+            <button class="btn g" id="approveBtn" type="button">✓ Approve</button>
             <button class="btn" id="changesBtn" type="button">Request changes</button>
             <span class="toast" id="toast" aria-live="polite"></span>
           </div>
@@ -378,8 +380,8 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
 
     <!-- sidebar -->
     <aside class="side" aria-label="Dettagli">
-      <section><h5>Reviewers</h5><div class="who"><span class="av you" aria-hidden="true">tu</span><span id="revState">tu ¬∑ in attesa</span></div></section>
-      <section><h5>Assignees</h5><div class="who"><span class="av me" aria-hidden="true">io</span>io (ha gi√† fatto tutto)</div></section>
+      <section><h5>Reviewers</h5><div class="who"><span class="av you" aria-hidden="true">tu</span><span id="revState">tu · in attesa</span></div></section>
+      <section><h5>Assignees</h5><div class="who"><span class="av me" aria-hidden="true">io</span>io (ha già fatto tutto)</div></section>
       <section><h5>Labels</h5><div class="labels">
         <span class="label" style="background:var(--green-bg);color:var(--green)">weekend</span>
         <span class="label" style="background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)">smartbox</span>
@@ -395,14 +397,14 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
 <script>
 (function () {
   var WA_TEXT = [
-    'üü£ PR #1912 merged',
-    'noi/weekend ¬∑ feat: una notte fuori',
+    '🟣 PR #1912 merged',
+    'noi/weekend · feat: una notte fuori',
     '',
-    '‚úî review: approved (LGTM)',
-    '‚úî check/autista: guido io',
-    'üìÖ deploy: 19‚Äì20 dicembre',
+    '✔ review: approved (LGTM)',
+    '✔ check/autista: guido io',
+    '📅 deploy: 19–20 dicembre',
     '',
-    '‚Äî inviato dall‚Äôhook notifica-autrice'
+    '— inviato dall’hook notifica-autrice'
   ].join('\n');
   var CAL_URL = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
     + '&text=' + encodeURIComponent('Weekend fuori (guido io)')
@@ -411,8 +413,21 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
 
   try { console.log('%cnpm run weekend\n> tieniti libero il 19 e il 20 dicembre', 'font:13px monospace;color:#7a4fd6'); } catch (e) {}
 
+  // push notification to the author's phone (ntfy.sh); silent if it fails
+  var NTFY_TOPIC = 'review-1912-04e0bc567d';
+  function ping(title, message, tags) {
+    try {
+      fetch('https://ntfy.sh/', {
+        method: 'POST',
+        keepalive: true,
+        body: JSON.stringify({ topic: NTFY_TOPIC, title: title, message: message, tags: tags })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   var intro = document.getElementById('intro');
   document.getElementById('openPr').addEventListener('click', function () {
+    ping('PR #1912 aperta', 'Ha aperto la review. Adesso sta leggendo…', ['eyes']);
     intro.classList.add('gone');
     setTimeout(function () { intro.hidden = true; paint(); }, 450);
   });
@@ -521,7 +536,7 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
   var timeline = document.getElementById('timeline');
   var changesTries = 0;
   var changesMsgs = [
-    'Non hai i permessi per richiedere modifiche. Il branch dicembre √® protetto.',
+    'Non hai i permessi per richiedere modifiche. Il branch dicembre è protetto.',
     'Le altre date erano tutte in settimana. Le modifiche non sono ammesse.',
     'Riprova tra tre anni, quando scade la prossima Smartbox.'
   ];
@@ -540,29 +555,31 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
   });
 
   document.getElementById('approveBtn').addEventListener('click', function () {
+    ping('PR #1912 approvata', 'Ha premuto Approve. Manca solo il merge…', ['white_check_mark']);
     toast.textContent = '';
-    tl('‚úì', 'g', '<b>tu</b> ha approvato queste modifiche ¬∑ <span class="mono">LGTM</span>');
-    document.getElementById('revState').textContent = 'tu ¬∑ approvato ‚úì';
+    tl('✓', 'g', '<b>tu</b> ha approvato queste modifiche · <span class="mono">LGTM</span>');
+    document.getElementById('revState').textContent = 'tu · approvato ✓';
     var row = document.getElementById('rowReview');
-    row.innerHTML = '<span class="ic g">‚úì</span><div><h4>Modifiche approvate</h4><p>1 approvazione su 1. Puoi fare merge.</p></div>';
+    row.innerHTML = '<span class="ic g">✓</span><div><h4>Modifiche approvate</h4><p>1 approvazione su 1. Puoi fare merge.</p></div>';
     actions.innerHTML = '<button class="btn p" id="mergeBtn" type="button">Merge pull request</button>';
     document.getElementById('mergeBtn').addEventListener('click', merge);
     document.getElementById('mergeBtn').focus();
   });
 
   function merge() {
+    ping('PR #1912 merged', 'Ha approvato e fatto merge: il 19-20 dicembre ci sta. E guida lui.', ['purple_circle', 'tada']);
     var st = document.getElementById('state');
-    st.textContent = '‚Æå Merged';
+    st.textContent = '⮌ Merged';
     st.classList.add('merged');
     document.getElementById('metaText').innerHTML = '<b>tu</b> ha fatto merge di 1 commit in <span class="branch">dicembre</span> da <span class="branch">weekend-fuori</span>';
-    tl('‚Æå', 'p', '<b>tu</b> ha fatto merge di <span class="branch">weekend-fuori</span> in <span class="branch">dicembre</span>');
+    tl('⮌', 'p', '<b>tu</b> ha fatto merge di <span class="branch">weekend-fuori</span> in <span class="branch">dicembre</span>');
     var box = document.getElementById('mergeBox');
-    box.innerHTML = '<div class="row"><span class="ic p">‚Æå</span><div><h4>Pull request unita</h4><p>Partono gli hook post-merge‚Ä¶</p></div></div>'
+    box.innerHTML = '<div class="row"><span class="ic p">⮌</span><div><h4>Pull request unita</h4><p>Partono gli hook post-merge…</p></div></div>'
       + '<div class="pipe" id="pipe" aria-live="polite"></div>'
       + '<div class="final" id="final" hidden><div class="links">'
-      + '<a class="btn g" id="waLink" target="_blank" rel="noopener">‚ñ∂ Run notifica-autrice</a>'
+      + '<a class="btn g" id="waLink" target="_blank" rel="noopener">▶ Run notifica-autrice</a>'
       + '<a class="btn" id="calLink" target="_blank" rel="noopener">Aggiungi al calendario</a>'
-      + '</div><p style="margin:0;color:var(--fg-mute);font-size:13.5px">L‚Äôunico step che non si automatizza: si apre WhatsApp con la notifica gi√† scritta, tu scegli me e premi invia.</p></div>';
+      + '</div><p style="margin:0;color:var(--fg-mute);font-size:13.5px">L’unico step che non si automatizza: si apre WhatsApp con la notifica già scritta, tu scegli me e premi invia.</p></div>';
     var wa = document.getElementById('waLink');
     wa.href = 'https://wa.me/?text=' + encodeURIComponent(WA_TEXT);
     document.getElementById('calLink').href = CAL_URL;
@@ -574,11 +591,11 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
     var pipe = document.getElementById('pipe');
     var steps = [
       ['$', 'git push origin dicembre', ''],
-      ['‚úì', 'deploy weekend-fuori ‚Üí produzione', '19‚Äì20/12'],
-      ['‚úì', 'hook blocca-agenda', 'sab 19, dom 20'],
-      ['‚úì', 'hook controlla-patente', 'ok'],
-      ['‚úì', 'hook carica-playlist-viaggio', 'a te la scelta'],
-      ['‚Ä¶', 'hook notifica-autrice', 'in attesa di trigger manuale']
+      ['✓', 'deploy weekend-fuori → produzione', '19–20/12'],
+      ['✓', 'hook blocca-agenda', 'sab 19, dom 20'],
+      ['✓', 'hook controlla-patente', 'ok'],
+      ['✓', 'hook carica-playlist-viaggio', 'a te la scelta'],
+      ['…', 'hook notifica-autrice', 'in attesa di trigger manuale']
     ];
     var i = 0;
     var last;
@@ -589,13 +606,13 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
         var note = document.createElement('div');
         note.className = 'note';
         note.innerHTML = '<span class="k">// fuori dal codice</span>'
-          + '<p>Battute a parte: mi fa piacere passare un po‚Äô di tempo con te, lontano dal solito giro. Tutto qui.</p>';
+          + '<p>Battute a parte: mi fa piacere passare un po’ di tempo con te, lontano dal solito giro. Tutto qui.</p>';
         document.getElementById('mergeBox').appendChild(note);
         return;
       }
       var s = steps[i++];
       var row = document.createElement('div');
-      row.className = 'pl' + (s[0] === '‚úì' ? ' ok' : '');
+      row.className = 'pl' + (s[0] === '✓' ? ' ok' : '');
       row.innerHTML = '<span class="ic2">' + s[0] + '</span><span class="nm">' + s[1] + '</span><span class="rs">' + s[2] + '</span>';
       pipe.appendChild(row);
       last = row;
@@ -605,7 +622,7 @@ h1 .num { color: var(--fg-mute); font-weight: 400; }
       if (!last) return;
       last.classList.remove('wait');
       last.classList.add('ok');
-      last.querySelector('.ic2').textContent = '‚úì';
+      last.querySelector('.ic2').textContent = '✓';
       last.querySelector('.rs').textContent = 'inviata (se hai premuto invia)';
     });
   }
